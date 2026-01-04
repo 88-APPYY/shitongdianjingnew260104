@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>石头电竞 | STONE ESPORTS - 三角洲行动价格表</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --primary: #00ffcc; /* 科技青 */
+            --secondary: #ff3366; /* 警示红 */
+            --accent: #ffa500; /* 金币黄 */
+            --bg-dark: #0a0a0f;
+            --glass: rgba(16, 20, 30, 0.75);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 40px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #8892b0;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 255, 204, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0.5;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .card-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .card-price span {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #8892b0;
+        }
+
+        .card-body p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .highlight-red { color: var(--secondary); font-weight: bold; }
+        .highlight-gold { color: var(--accent); font-weight: bold; }
+        
+        /* Specific Styles for Tags */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+        .tag-red { background: rgba(255, 51, 102, 0.2); color: var(--secondary); }
+        .tag-blue { background: rgba(0, 255, 204, 0.2); color: var(--primary); }
+        
+        /* Notice Section */
+        .notice-board {
+            margin-top: 50px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--secondary);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .notice-title {
+            color: var(--secondary);
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .notice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .notice-item {
+            font-size: 0.85rem;
+            color: #a0aec0;
+        }
+
+        .notice-item strong {
+            color: #fff;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #4a5568;
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .tabs { overflow-x: auto; justify-content: flex-start; flex-wrap: nowrap; }
+            .tab-btn { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Three.js Background -->
+    <div id="canvas-container"></div>
+
+    <div class="container">
+        <header>
+            <h1>STONE ESPORTS</h1>
+            <div class="subtitle">石头电竞 · 三角洲行动 · 顶级服务</div>
+        </header>
+
+        <!-- Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('gamble')">🎰 赌红/指定</button>
+            <button class="tab-btn" onclick="switchTab('escort')">🛡️ 护航/保底</button>
+            <button class="tab-btn" onclick="switchTab('companion')">🎮 陪玩服务</button>
+            <button class="tab-btn" onclick="switchTab('currency')">💰 跑刀/纯币</button>
+            <button class="tab-btn" onclick="switchTab('special')">✨ 超绝体验</button>
+        </div>
+
+        <!-- Section 1: 赌红单 -->
+        <div id="gamble" class="section active">
+            <!-- 任意格数 -->
+            <div class="card" style="border-left-color: var(--secondary);">
+                <div class="card-header">
+                    <span class="card-title">📦 任意四格及以上</span>
+                    <span class="card-price">¥228</span>
+                </div>
+                <div class="card-body">
+                    <p>目标：<span class="highlight-red">大红物品</span></p>
+                    <p>范围：任意四格及以上占用的大红</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: var(--secondary);">
+                <div class="card-header">
+                    <span class="card-title">📦 任意六格及以上</span>
+                    <span class="card-price">¥428</span>
+                </div>
+                <div class="card-body">
+                    <p>目标：<span class="highlight-red">大红物品</span></p>
+                    <p>范围：任意六格及以上占用的大红</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: var(--secondary);">
+                <div class="card-header">
+                    <span class="card-title">📦 任意九格及以上</span>
+                    <span class="card-price">¥638</span>
+                </div>
+                <div class="card-body">
+                    <p>目标：<span class="highlight-red">大红物品</span></p>
+                    <p>范围：任意九格及以上占用的大红</p>
+                </div>
+            </div>
+             <div class="card" style="border-left-color: var(--secondary);">
+                <div class="card-header">
+                    <span class="card-title">📦 任意十二格及以上</span>
+                    <span class="card-price">¥998</span>
+                </div>
+                <div class="card-body">
+                    <p>目标：<span class="highlight-red">大红物品</span></p>
+                    <p>范围：任意十二格及以上占用的大红</p>
+                </div>
+            </div>
+
+            <!-- 单局赌约 -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎯 单局赌红 (入门)</span>
+                    <span class="card-price">¥238</span>
+                </div>
+                <div class="card-body">
+                    <p>红货要求：<span class="highlight-red">2个红</span></p>
+                    <p>价值要求：且 <span class="highlight-gold">488W</span></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎯 单局赌红 (进阶)</span>
+                    <span class="card-price">¥438</span>
+                </div>
+                <div class="card-body">
+                    <p>红货要求：<span class="highlight-red">3个红</span></p>
+                    <p>价值要求：且 <span class="highlight-gold">588W</span></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎯 单局赌红 (高阶)</span>
+                    <span class="card-price">¥628</span>
+                </div>
+                <div class="card-body">
+                    <p>红货要求：<span class="highlight-red">4个红</span></p>
+                    <p>价值要求：且 <span class="highlight-gold">688W</span></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎯 单局赌红 (究极)</span>
+                    <span class="card-price">¥798</span>
+                </div>
+                <div class="card-body">
+                    <p>红货要求：<span class="highlight-red">4个红以上</span></p>
+                    <p>价值要求：且 <span class="highlight-gold">688W</span></p>
+                </div>
+            </div>
+
+            <!-- 指定物品 -->
+            <div class="card" style="grid-column: 1 / -1; border-color: var(--accent);">
+                <div class="card-header">
+                    <span class="card-title">📍 指定物品赌红 (不出不结单)</span>
+                </div>
+                <div class="card-body" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;">
+                        <strong>卫星锅</strong><br>
+                        价格: ¥358<br>
+                        <span class="highlight-gold">保底: 1088W</span>
+                    </div>
+                    <div style="flex: 1; min-width: 200px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;">
+                        <strong>火箭燃料</strong><br>
+                        价格: ¥738<br>
+                        <span class="highlight-gold">保底: 1688W</span>
+                    </div>
+                    <div style="flex: 1; min-width: 200px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;">
+                        <strong>浮力设备</strong><br>
+                        价格: ¥898<br>
+                        <span class="highlight-gold">保底: 2088W</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: 护航保底 -->
+        <div id="escort" class="section">
+            <!-- 单局保底 -->
+             <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🛡️ 单局保底</span>
+                    <span class="card-price">¥98</span>
+                </div>
+                <div class="card-body">
+                    <p>保底金额：<span class="highlight-gold">488W</span></p>
+                    <p>说明：单局赌约，不出一直打</p>
+                </div>
+            </div>
+             <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🛡️ 单局保底</span>
+                    <span class="card-price">¥228</span>
+                </div>
+                <div class="card-body">
+                    <p>保底金额：<span class="highlight-gold">688W</span></p>
+                    <p>说明：单局赌约，不出一直打</p>
+                </div>
+            </div>
+             <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🛡️ 单局保底</span>
+                    <span class="card-price">¥398</span>
+                </div>
+                <div class="card-body">
+                    <p>保底金额：<span class="highlight-gold">888W</span></p>
+                    <p>说明：单局赌约，不出一直打</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🛡️ 单局保底</span>
+                    <span class="card-price">¥688</span>
+                </div>
+                <div class="card-body">
+                    <p>保底金额：<span class="highlight-gold">1088W</span></p>
+                    <p>说明：单局赌约，不出一直打</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🛡️ 单局保底</span>
+                    <span class="card-price">¥988</span>
+                </div>
+                <div class="card-body">
+                    <p>保底金额：<span class="highlight-gold">1188W</span></p>
+                    <p>说明：单局赌约，不出一直打</p>
+                </div>
+            </div>
+
+            <!-- 累计护航 -->
+             <div class="card" style="border-left-color: var(--primary);">
+                <div class="card-header">
+                    <span class="card-title">🛳️ 累计护航</span>
+                    <span class="card-price">¥88</span>
+                </div>
+                <div class="card-body">
+                    <p>累计金额：<span class="highlight-gold">488W</span></p>
+                    <p class="tag tag-blue">打够为止</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: var(--primary);">
+                <div class="card-header">
+                    <span class="card-title">🛳️ 累计护航</span>
+                    <span class="card-price">¥168</span>
+                </div>
+                <div class="card-body">
+                    <p>累计金额：<span class="highlight-gold">788W</span></p>
+                    <p class="tag tag-blue">打够为止</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: var(--primary);">
+                <div class="card-header">
+                    <span class="card-title">🛳️ 累计护航</span>
+                    <span class="card-price">¥238</span>
+                </div>
+                <div class="card-body">
+                    <p>累计金额：<span class="highlight-gold">1088W</span></p>
+                    <p>说明：不卡保底</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: var(--primary);">
+                <div class="card-header">
+                    <span class="card-title">🛳️ 累计护航</span>
+                    <span class="card-price">¥358</span>
+                </div>
+                <div class="card-body">
+                    <p>累计金额：<span class="highlight-gold">1688W</span></p>
+                    <p>说明：不卡保底</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: var(--primary);">
+                <div class="card-header">
+                    <span class="card-title">🛳️ 累计护航</span>
+                    <span class="card-price">¥428</span>
+                </div>
+                <div class="card-body">
+                    <p>累计金额：<span class="highlight-gold">2288W</span></p>
+                    <p>说明：不卡保底</p>
+                    <p style="font-size:0.8em; opacity:0.7;">*4局出不来视情况炸辛均为猴禁馨服丰李帮单</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: 陪玩服务 -->
+        <div id="companion" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎮 娱乐陪玩</span>
+                </div>
+                <div class="card-body">
+                    <p>单陪：<span class="card-price" style="font-size: 1.1rem">¥58</span></p>
+                    <p>双陪：<span class="card-price" style="font-size: 1.1rem">¥110</span></p>
+                    <p>说明：无KD要求，休闲为主</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🔫 技术陪玩</span>
+                    <span class="tag tag-blue">5 KD+</span>
+                </div>
+                <div class="card-body">
+                    <p>单陪：<span class="card-price" style="font-size: 1.1rem">¥78</span></p>
+                    <p>双陪：<span class="card-price" style="font-size: 1.1rem">¥150</span></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🔥 顶尖陪玩</span>
+                    <span class="tag tag-blue">8 KD+</span>
+                </div>
+                <div class="card-body">
+                    <p>单陪：<span class="card-price" style="font-size: 1.1rem">¥108</span></p>
+                    <p>双陪：<span class="card-price" style="font-size: 1.1rem">¥210</span></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">👿 魔王陪玩</span>
+                    <span class="tag tag-red">10 KD+</span>
+                </div>
+                <div class="card-body">
+                    <p>单陪：<span class="card-price" style="font-size: 1.1rem">¥168</span></p>
+                    <p>双陪：<span class="card-price" style="font-size: 1.1rem">¥320</span></p>
+                </div>
+            </div>
+            
+            <div class="notice-board" style="grid-column: 1 / -1; margin-top: 10px;">
+                <div class="notice-title">陪玩须知</div>
+                <div class="notice-grid">
+                    <div class="notice-item">
+                        <strong>价格基准</strong>
+                        以上标价为【机密】价格，绝密每人 +10元。
+                    </div>
+                    <div class="notice-item">
+                        <strong>女陪玩</strong>
+                        比男陪多 +20元，女陪技术封顶（上限为技术陪）。
+                    </div>
+                    <div class="notice-item">
+                        <strong>门票</strong>
+                        包卡（门票）需加 +15元。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: 跑刀/纯币 -->
+        <div id="currency" class="section">
+             <div class="card" style="border-left-color: #2ecc71;">
+                <div class="card-header">
+                    <span class="card-title">💰 九格保险</span>
+                    <span class="card-price">¥75</span>
+                </div>
+                <div class="card-body">
+                    <p>对应金额：<span class="highlight-gold">1000W</span></p>
+                    <p>纯币交易，一次性点</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: #2ecc71;">
+                <div class="card-header">
+                    <span class="card-title">💰 六格保险</span>
+                    <span class="card-price">¥80</span>
+                </div>
+                <div class="card-body">
+                    <p>对应金额：<span class="highlight-gold">1000W</span></p>
+                    <p>纯币交易，一次性点</p>
+                </div>
+            </div>
+            <div class="card" style="border-left-color: #2ecc71;">
+                <div class="card-header">
+                    <span class="card-title">💰 四格保险</span>
+                    <span class="card-price">¥85</span>
+                </div>
+                <div class="card-body">
+                    <p>对应金额：<span class="highlight-gold">1000W</span></p>
+                    <p>纯币交易，一次性点</p>
+                </div>
+            </div>
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="card-header">
+                    <span class="card-title">🎁 优惠活动</span>
+                </div>
+                <div class="card-body">
+                    <p>3000W以上，每加 <span class="highlight-gold">1000W</span> 赠送 <span class="highlight-gold">100W</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: 超绝体验 -->
+        <div id="special" class="section">
+            <div class="card" style="border-left-color: #9b59b6;">
+                <div class="card-header">
+                    <span class="card-title">✨ 护航体验 A</span>
+                    <span class="card-price">¥98</span>
+                </div>
+                <div class="card-body">
+                    <p>保底：<span class="highlight-gold">688W</span></p>
+                    <p>限制：每人限一单</p>
+                </div>
+            </div>
+             <div class="card" style="border-left-color: #9b59b6;">
+                <div class="card-header">
+                    <span class="card-title">✨ 护航体验 B</span>
+                    <span class="card-price">¥158</span>
+                </div>
+                <div class="card-body">
+                    <p>保底：<span class="highlight-gold">1088W</span></p>
+                    <p>限制：每人限一单</p>
+                </div>
+            </div>
+             <div class="card" style="border-left-color: #9b59b6;">
+                <div class="card-header">
+                    <span class="card-title">✨ 跑刀体验</span>
+                    <span class="card-price">¥398</span>
+                </div>
+                <div class="card-body">
+                    <p>保底：<span class="highlight-gold">6666W</span></p>
+                    <p>限制：每人限一单</p>
+                </div>
+            </div>
+             <div class="notice-board" style="grid-column: 1 / -1; margin-top: 10px; border-color: #9b59b6;">
+                <div class="notice-title" style="color: #9b59b6;">体验单须知</div>
+                <p style="font-size: 0.9rem; color: #a0aec0;">体验单无法指定打手，且由打手自行决定机密或绝密以及地图选择。一时一局没撤且KD没达标可退单。</p>
+            </div>
+        </div>
+
+        <!-- Global Rules (Footer) -->
+        <div class="notice-board">
+            <div class="notice-title">⚠️ 老板须知 (Terms & Conditions)</div>
+            <div class="notice-grid">
+                <div class="notice-item">
+                    <strong>1. 炸单规则</strong>
+                    老板需卡战备进图，死亡即为炸单。机密炸单+30W，绝密炸单+50W保底。炸4把以上可联系客服补保底换车。
+                </div>
+                <div class="notice-item">
+                    <strong>2. 免责声明</strong>
+                    遇外挂、BUG导致撤离失败，保险箱带出超100W以上不计入炸单。相应价位的陪玩打不建议地图，不接受技术投诉不包撤离。
+                </div>
+                <div class="notice-item">
+                    <strong>3. 售后与私下交易</strong>
+                    私下与打手打单子出现的任何问题（比如追缴被骗钱），俱乐部不售后。
+                </div>
+                <div class="notice-item">
+                    <strong>4. 额外福利</strong>
+                    出全部红，免费给老板，老板自愿加鸡腿。
+                </div>
+            </div>
+            <div style="margin-top: 20px; text-align: center; color: var(--secondary); font-weight: bold;">
+                未成年禁止消费，消费默认成年
+            </div>
+        </div>
+
+        <footer>
+            --- 最终解释权归石头电竞所有 ---
+        </footer>
+    </div>
+
+    <script>
+        // Tab Logic
+        function switchTab(tabId) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update sections
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            // Animate cards in the new section
+            gsap.from(`#${tabId} .card`, {
+                y: 20,
+                opacity: 0,
+                duration: 0.4,
+                stagger: 0.1
+            });
+        }
+
+        // Three.js Background Animation
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0a0a0f, 0.002);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // 1. Central "Tactical" Geometry (Icosahedron Wireframe)
+            const geometry = new THREE.IcosahedronGeometry(10, 1);
+            const wireframe = new THREE.WireframeGeometry(geometry);
+            const lineMaterial = new THREE.LineBasicMaterial({ 
+                color: 0x00ffcc, 
+                transparent: true, 
+                opacity: 0.15 
+            });
+            const sphere = new THREE.LineSegments(wireframe, lineMaterial);
+            scene.add(sphere);
+
+            // 2. Inner Core
+            const coreGeo = new THREE.IcosahedronGeometry(4, 0);
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc, wireframe: true, transparent: true, opacity: 0.3 });
+            const core = new THREE.Mesh(coreGeo, coreMat);
+            scene.add(core);
+
+            // 3. Particle System (Digital Dust)
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 100;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.15,
+                color: 0x00ffcc,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+
+                sphere.rotation.y += 0.002;
+                sphere.rotation.x += 0.001;
+                
+                core.rotation.y -= 0.005;
+                core.rotation.x -= 0.005;
+
+                particlesMesh.rotation.y += 0.0005;
+                particlesMesh.rotation.x = mouseY * 0.0001;
+
+                // Smooth follow mouse
+                sphere.rotation.y += 0.05 * (targetX - sphere.rotation.y);
+                sphere.rotation.x += 0.05 * (targetY - sphere.rotation.x);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', initThreeJS);
+    </script>
+</body>
+</html>
