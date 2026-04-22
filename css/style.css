@@ -5,6 +5,9 @@
     --bg-dark: #0a0a0f;
     --glass: rgba(16, 20, 30, 0.75);
     --border: rgba(255, 255, 255, 0.1);
+    --scrollbar-track: rgba(255, 255, 255, 0.05);
+    --scrollbar-thumb: rgba(0, 255, 204, 0.3);
+    --scrollbar-thumb-hover: rgba(0, 255, 204, 0.5);
 }
 
 * {
@@ -14,13 +17,41 @@
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     background-color: var(--bg-dark);
     color: #ffffff;
     overflow-x: hidden;
 }
 
-/* 3D Canvas Background */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+    transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
 #canvas-container {
     position: fixed;
     top: 0;
@@ -31,7 +62,6 @@ body {
     pointer-events: none;
 }
 
-/* Layout */
 .container {
     max-width: 1200px;
     margin: 0 auto;
@@ -40,7 +70,6 @@ body {
     z-index: 1;
 }
 
-/* Header */
 header {
     text-align: center;
     margin-bottom: 40px;
@@ -64,7 +93,6 @@ h1 {
     font-size: 0.9rem;
 }
 
-/* Navigation Tabs */
 .tabs {
     display: flex;
     justify-content: center;
@@ -72,10 +100,24 @@ h1 {
     gap: 10px;
     margin-bottom: 30px;
     background: rgba(0, 0, 0, 0.3);
-    padding: 10px;
+    padding: 12px;
     border-radius: 12px;
     border: 1px solid var(--border);
     backdrop-filter: blur(10px);
+}
+
+.tabs::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tabs::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 3px;
+}
+
+.tabs::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 204, 0.2);
+    border-radius: 3px;
 }
 
 .tab-btn {
@@ -88,6 +130,7 @@ h1 {
     transition: all 0.3s ease;
     font-weight: 600;
     font-size: 0.95rem;
+    white-space: nowrap;
 }
 
 .tab-btn:hover {
@@ -102,10 +145,10 @@ h1 {
     box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
 }
 
-/* Content Sections */
 .section {
     display: none;
     animation: fadeIn 0.5s ease;
+    margin-bottom: 40px;
 }
 
 .section.active {
@@ -119,7 +162,6 @@ h1 {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Cards */
 .card {
     background: var(--glass);
     border: 1px solid var(--border);
@@ -155,6 +197,7 @@ h1 {
     margin-bottom: 15px;
     border-bottom: 1px solid rgba(255,255,255,0.05);
     padding-bottom: 10px;
+    gap: 10px;
 }
 
 .card-title {
@@ -185,7 +228,6 @@ h1 {
 .highlight-red { color: var(--secondary); font-weight: bold; }
 .highlight-gold { color: var(--accent); font-weight: bold; }
 
-/* Specific Styles for Tags */
 .tag {
     display: inline-block;
     padding: 2px 8px;
@@ -197,13 +239,18 @@ h1 {
 .tag-red { background: rgba(255, 51, 102, 0.2); color: var(--secondary); }
 .tag-blue { background: rgba(0, 255, 204, 0.2); color: var(--primary); }
 
-/* Notice Section */
 .notice-board {
     margin-top: 50px;
+    margin-bottom: 30px;
     background: rgba(0, 0, 0, 0.6);
     border: 1px solid var(--secondary);
     border-radius: 12px;
     padding: 25px;
+}
+
+.notice-board--section {
+    margin-top: 20px;
+    margin-bottom: 0;
 }
 
 .notice-title {
@@ -232,18 +279,244 @@ h1 {
     margin-bottom: 4px;
 }
 
-/* Footer */
 footer {
     text-align: center;
     margin-top: 50px;
     padding: 20px;
     color: #4a5568;
     font-size: 0.8rem;
+    border-top: 1px solid var(--border);
 }
 
-/* Responsive */
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.border-gold {
+    border-color: var(--accent);
+}
+
+.border-green {
+    border-left-color: #2ecc71;
+}
+
+.border-purple {
+    border-left-color: #9b59b6;
+}
+
+.border-red {
+    border-left-color: var(--secondary);
+}
+
+.border-primary {
+    border-left-color: var(--primary);
+}
+
+.special-item {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(0,0,0,0.3);
+    padding: 15px;
+    border-radius: 8px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.special-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.special-item strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 1024px) {
+    .container {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 2.2rem;
+    }
+
+    .section.active {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 15px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .notice-board {
+        margin-top: 40px;
+        padding: 20px;
+    }
+}
+
 @media (max-width: 768px) {
-    h1 { font-size: 1.8rem; }
-    .tabs { overflow-x: auto; justify-content: flex-start; flex-wrap: nowrap; }
-    .tab-btn { white-space: nowrap; }
+    .container {
+        padding: 10px;
+    }
+
+    header {
+        margin-bottom: 30px;
+        padding-top: 30px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .tabs {
+        overflow-x: auto;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        padding: 10px;
+        margin-bottom: 25px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+
+    .section.active {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .card-price {
+        font-size: 1.2rem;
+    }
+
+    .notice-board {
+        margin-top: 30px;
+        padding: 18px;
+    }
+
+    .notice-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    footer {
+        margin-top: 40px;
+        padding: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 8px;
+    }
+
+    header {
+        margin-bottom: 25px;
+        padding-top: 25px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .subtitle {
+        font-size: 0.8rem;
+    }
+
+    .tabs {
+        padding: 8px;
+        margin-bottom: 20px;
+        gap: 8px;
+    }
+
+    .tab-btn {
+        padding: 7px 14px;
+        font-size: 0.85rem;
+    }
+
+    .section.active {
+        gap: 10px;
+    }
+
+    .card {
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .card-title {
+        font-size: 1rem;
+    }
+
+    .card-price {
+        font-size: 1.1rem;
+    }
+
+    .card-body p {
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+    }
+
+    .notice-board {
+        margin-top: 25px;
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .notice-title {
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+    }
+
+    .notice-item {
+        font-size: 0.8rem;
+    }
+
+    footer {
+        margin-top: 30px;
+        padding: 12px;
+        font-size: 0.75rem;
+    }
+
+    .special-item {
+        min-width: 100%;
+        padding: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    h1 {
+        font-size: 1.3rem;
+    }
+
+    .tab-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    .card-title {
+        font-size: 0.95rem;
+    }
+
+    .card-price {
+        font-size: 1rem;
+    }
 }
